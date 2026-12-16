@@ -136,6 +136,20 @@ def test_parse_size(text, value):
     assert ei.parse_size(text) == value
 
 
+@pytest.mark.parametrize(
+    "text,value",
+    [("016", 16), ("08MB", 8 << 20), ("0016k", 16 << 10), ("0", 0), ("0x10", 16), ("0X10", 16), (" 010 M ", 10 << 20)],
+)
+def test_parse_size_leading_zeros_are_decimal(text, value):
+    assert ei.parse_size(text) == value
+
+
+@pytest.mark.parametrize("text", ["-1", "", "abc", "0x", "1.5M", "16GB"])
+def test_parse_size_rejects_garbage_with_esp_image_error(text):
+    with pytest.raises(ei.EspImageError, match="cannot read size"):
+        ei.parse_size(text)
+
+
 # --- fetching --------------------------------------------------------------
 
 

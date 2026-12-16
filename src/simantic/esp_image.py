@@ -330,10 +330,11 @@ def _p4_rom_from_elf(elf: bytes) -> bytes:
 
 def parse_size(text: str) -> int:
     """``16MB``, ``4M``, ``0x1000000`` or ``16777216``."""
-    m = re.fullmatch(r"\s*(0x[0-9a-fA-F]+|\d+)\s*([kKmM][bB]?)?\s*", text)
+    m = re.fullmatch(r"\s*(0[xX][0-9a-fA-F]+|\d+)\s*([kKmM][bB]?)?\s*", text)
     if not m:
         raise EspImageError(f"cannot read size {text!r}; use e.g. 16MB or 0x1000000")
-    value = int(m.group(1), 0)
+    digits = m.group(1)
+    value = int(digits, 16 if digits[1:2] in ("x", "X") else 10)
     unit = (m.group(2) or "").lower()[:1]
     return value * {"": 1, "k": 1 << 10, "m": 1 << 20}[unit]
 
